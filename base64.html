@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 Encoder &amp; Decoder — Text and Files, Free Online Tool</title>
+<meta name="description" content="Free Base64 encoder and decoder for text and files. Unicode-safe: accented characters and emoji round-trip correctly. Upload a file to get its Base64, or decode Base64 back to a file. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Base64 Encoder &amp; Decoder</h1>
+  <p class="lead">Convert text or files to Base64 and back. Unicode is handled properly — accented letters and emoji survive the round trip, which plain <code>btoa()</code> on raw text does not guarantee.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Text</h2>
+    <label for="input">Text</label>
+    <textarea id="input" placeholder="Type or paste text here — try héllo 👋"></textarea>
+    <div class="btn-row">
+      <button id="btn-encode">Encode to Base64</button>
+      <button id="btn-decode">Decode from Base64</button>
+    </div>
+    <div class="btn-row">
+      <button id="btn-example" class="secondary">Load example</button>
+      <button id="btn-clear" class="secondary">Clear</button>
+    </div>
+    <div class="error" id="error"></div>
+    <label for="output">Result</label>
+    <textarea id="output" class="output" readonly placeholder="Result appears here."></textarea>
+    <div class="btn-row">
+      <button id="btn-copy" class="secondary">Copy result</button>
+      <button id="btn-swap" class="secondary">Swap input &amp; output</button>
+    </div>
+    <p class="copy-msg" id="copy-msg"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Files</h2>
+    <p>Upload a file to get its Base64 (useful for embedding small images in HTML or sending binary data in JSON). Or paste Base64 below and download it back as a file.</p>
+    <label for="file">Choose a file</label>
+    <input type="file" id="file">
+    <p class="hint" id="file-info"></p>
+    <button id="btn-file-encode">Encode file to Base64</button>
+    <label for="file-b64">Base64 to download as a file</label>
+    <textarea id="file-b64" placeholder="Paste Base64 here…"></textarea>
+    <label for="file-name">File name to save as</label>
+    <input type="text" id="file-name" value="decoded.bin">
+    <button id="btn-file-decode">Download decoded file</button>
+    <p class="copy-msg" id="file-msg"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Base64 turns any bytes into plain ASCII letters, digits, <code>+</code>, <code>/</code> and <code>=</code> padding, so binary data can travel safely inside JSON, URLs, emails and HTML. For text, this tool first encodes your characters as UTF-8 bytes (with <code>TextEncoder</code>), then Base64-encodes those bytes — that is why <code>héllo</code> and emoji decode back exactly. Decoding reverses the steps with <code>TextDecoder</code>. Files are read as raw bytes, so the same logic works for images, PDFs and anything else.</p>
+
+  <h2>Worked example</h2>
+  <p>Type <code>hello</code> and click <strong>Encode to Base64</strong>:</p>
+  <pre class="light">hello → aGVsbG8=</pre>
+  <p>Now try <code>héllo</code> — the correct Base64 is <code>aMOpbGxv</code>, and decoding it gives <code>héllo</code> back. A naive <code>btoa("héllo")</code> call throws an error on the <code>é</code>; this tool never does that.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>What is Base64 used for?</h3>
+  <p>Embedding small images in HTML/CSS as data URLs, putting binary data in JSON, basic-auth headers, and email attachments (MIME). It is an encoding, not encryption — anyone can decode it.</p>
+  <h3>Why does encoded output end with = signs?</h3>
+  <p>Base64 works in groups of 3 bytes. When the input length is not a multiple of 3, <code>=</code> padding is added so the length is a multiple of 4. One or two <code>=</code> characters at the end are normal.</p>
+  <h3>Why is the output about a third bigger than the input?</h3>
+  <p>Base64 represents 3 bytes as 4 characters, so output is roughly 33% larger. That is the trade-off for being plain ASCII text.</p>
+  <h3>Can I encode a large file?</h3>
+  <p>Yes, but very large files (hundreds of megabytes) will be slow and use a lot of memory in the browser. For everyday files — images, small PDFs, config files — it is instant.</p>
+  <h3>Is my text or file uploaded anywhere?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  function showError(msg) { var e = $('error'); e.textContent = msg; e.classList.add('show'); }
+  function hideError() { $('error').classList.remove('show'); }
+  $('btn-encode').addEventListener('click', function () {
+    hideError();
+    $('output').value = T.base64EncodeText($('input').value);
+  });
+  $('btn-decode').addEventListener('click', function () {
+    hideError();
+    var r = T.base64DecodeText($('input').value);
+    if (!r.ok) { showError(r.error); $('output').value = ''; return; }
+    $('output').value = r.output;
+  });
+  $('btn-example').addEventListener('click', function () { $('input').value = 'héllo 👋'; hideError(); });
+  $('btn-clear').addEventListener('click', function () { $('input').value = ''; $('output').value = ''; hideError(); });
+  $('btn-copy').addEventListener('click', function () {
+    var out = $('output').value;
+    if (!out) { $('copy-msg').textContent = 'Nothing to copy yet.'; return; }
+    navigator.clipboard.writeText(out).then(function () { $('copy-msg').textContent = 'Copied to clipboard.'; });
+  });
+  $('btn-swap').addEventListener('click', function () {
+    var a = $('input').value; $('input').value = $('output').value; $('output').value = a;
+  });
+  $('btn-file-encode').addEventListener('click', function () {
+    var f = $('file').files[0];
+    if (!f) { $('file-msg').textContent = 'Choose a file first.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var bytes = new Uint8Array(reader.result);
+      $('file-b64').value = T.base64EncodeBytes(bytes);
+      $('file-info').textContent = f.name + ' — ' + f.size + ' bytes → ' + $('file-b64').value.length + ' Base64 characters.';
+      $('file-msg').textContent = 'Encoded. The Base64 is in the box above.';
+    };
+    reader.readAsArrayBuffer(f);
+  });
+  $('btn-file-decode').addEventListener('click', function () {
+    var r = T.base64DecodeToBytes($('file-b64').value);
+    if (!r.ok) { $('file-msg').textContent = r.error; return; }
+    var blob = new Blob([r.bytes], { type: 'application/octet-stream' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = $('file-name').value || 'decoded.bin';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    $('file-msg').textContent = 'Downloaded ' + r.bytes.length + ' bytes.';
+  });
+})();
+</script>
+</body>
+</html>

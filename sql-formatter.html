@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Formatter &amp; Code Minifier — Free Online Tool</title>
+<meta name="description" content="Free SQL formatter (basic: keywords uppercased, clauses on their own lines) and HTML, CSS and JavaScript minifier with before/after sizes. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>SQL Formatter &amp; Code Minifier</h1>
+  <p class="lead">Two helpers in one page. Format SQL so it is readable, and minify HTML, CSS or JavaScript so it loads faster — with the size before and after.</p>
+  <div class="note"><strong>Note:</strong> the SQL formatter is a <strong>basic</strong> formatter — it uppercases keywords and puts major clauses on their own lines. It does not parse SQL fully, so it will not handle every dialect's edge cases. String literals are left untouched.</div>
+
+  <div class="card">
+    <h2 style="margin-top:0">SQL formatter (basic)</h2>
+    <label for="sql-in">SQL</label>
+    <textarea id="sql-in" placeholder="select name, age from users where age > 18 order by age desc limit 10">select name, age from users where age > 18 order by age desc limit 10</textarea>
+    <div class="btn-row">
+      <button id="btn-sql">Format SQL</button>
+      <button id="btn-sql-example" class="secondary">Load example</button>
+    </div>
+    <label for="sql-out">Formatted SQL</label>
+    <textarea id="sql-out" class="output" readonly placeholder="Formatted SQL appears here."></textarea>
+    <div class="btn-row">
+      <button id="btn-sql-copy" class="secondary">Copy formatted SQL</button>
+      <button id="btn-sql-clear" class="secondary">Clear</button>
+    </div>
+    <p class="copy-msg" id="sql-msg"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">HTML / CSS / JavaScript minifier</h2>
+    <label for="code-type">Code type</label>
+    <select id="code-type">
+      <option value="css">CSS</option>
+      <option value="html">HTML</option>
+      <option value="js">JavaScript</option>
+    </select>
+    <label for="code-in">Your code</label>
+    <textarea id="code-in" placeholder="Paste HTML, CSS or JavaScript here…">/* Main styles */
+body {
+  color: red;
+  margin: 0;
+}</textarea>
+    <div class="btn-row">
+      <button id="btn-minify">Minify</button>
+      <button id="btn-code-example" class="secondary">Load example</button>
+    </div>
+    <label for="code-out">Minified code</label>
+    <textarea id="code-out" class="output" readonly placeholder="Minified code appears here."></textarea>
+    <p id="size-line"></p>
+    <div class="btn-row">
+      <button id="btn-code-copy" class="secondary">Copy minified code</button>
+      <button id="btn-code-clear" class="secondary">Clear</button>
+    </div>
+    <p class="copy-msg" id="code-msg"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p><strong>SQL formatter:</strong> keywords such as <code>SELECT</code>, <code>FROM</code> and <code>WHERE</code> are uppercased, major clauses start on a new line, and column lists are split across lines. Text inside single quotes is protected, so a value like <code>'select me'</code> is never changed. <strong>Minifier:</strong> comments are stripped and extra whitespace is removed — in CSS the spaces around <code>{ } : ; ,</code> go, in HTML the whitespace between tags goes, and in JavaScript line breaks and double spaces are collapsed. The size line shows the byte count before and after, and how much was saved.</p>
+
+  <h2>Worked example</h2>
+  <p>SQL input:</p>
+  <pre class="light">select name, age from users where age &gt; 18 order by age desc limit 10</pre>
+  <p>Formatted output:</p>
+  <pre>SELECT name,
+  age
+FROM users
+WHERE age &gt; 18
+ORDER BY age desc
+LIMIT 10</pre>
+  <p>CSS input of 55 characters — <code>/* Main styles */ body { color: red; margin: 0; }</code> with line breaks — minifies to <code>body{color:red;margin:0;}</code> (27 characters), saving about half.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why is the SQL formatter called "basic"?</h3>
+  <p>It works with text patterns, not a full SQL parser. It handles everyday SELECT, INSERT, UPDATE and DELETE statements well, but complex subqueries, window functions and dialect-specific syntax may not indent perfectly. Always run formatted SQL in a safe environment before using it for real.</p>
+  <h3>Does minifying change what my code does?</h3>
+  <p>For CSS and HTML, no — only comments and whitespace are removed. For JavaScript, this simple minifier also only removes comments and collapses whitespace; it does not rename variables, so the behaviour is unchanged. A production build tool (like Terser or esbuild) can shrink JavaScript further.</p>
+  <h3>Why minify at all?</h3>
+  <p>Smaller files download faster, especially on slow mobile connections. Removing comments and whitespace from a stylesheet can cut its size by 20–50%.</p>
+  <h3>Can I minify code that contains strings with spaces?</h3>
+  <p>Yes — spaces inside quoted strings are kept, because the minifier only collapses whitespace between tokens. Still, test minified JavaScript before deploying it.</p>
+  <h3>Is my code sent to a server?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  var EXAMPLES = {
+    css: '/* Main styles */\nbody {\n  color: red;\n  margin: 0;\n}',
+    html: '<!-- Page header -->\n<div class="hero">\n  <h1>  Hello   world </h1>\n</div>',
+    js: '// Add two numbers\nfunction add(a, b) {\n  return a + b;\n}'
+  };
+  $('btn-sql').addEventListener('click', function () {
+    $('sql-out').value = T.formatSQL($('sql-in').value);
+  });
+  $('btn-sql-example').addEventListener('click', function () {
+    $('sql-in').value = 'select name, age from users where age > 18 order by age desc limit 10';
+  });
+  $('btn-sql-clear').addEventListener('click', function () { $('sql-in').value = ''; $('sql-out').value = ''; });
+  $('btn-sql-copy').addEventListener('click', function () {
+    var out = $('sql-out').value;
+    if (!out) { $('sql-msg').textContent = 'Format the SQL first.'; return; }
+    navigator.clipboard.writeText(out).then(function () { $('sql-msg').textContent = 'Copied to clipboard.'; });
+  });
+  function loadCodeExample() {
+    var type = $('code-type').value;
+    $('code-in').value = EXAMPLES[type];
+  }
+  $('code-type').addEventListener('change', loadCodeExample);
+  $('btn-minify').addEventListener('click', function () {
+    var r = T.minifyCode($('code-in').value, $('code-type').value);
+    $('code-out').value = r.output;
+    var pct = r.before ? Math.round((r.saved / r.before) * 100) : 0;
+    $('size-line').textContent = 'Before: ' + r.before + ' characters → After: ' + r.after + ' characters. Saved ' + r.saved + ' characters (' + pct + '%).';
+  });
+  $('btn-code-example').addEventListener('click', loadCodeExample);
+  $('btn-code-clear').addEventListener('click', function () { $('code-in').value = ''; $('code-out').value = ''; $('size-line').textContent = ''; });
+  $('btn-code-copy').addEventListener('click', function () {
+    var out = $('code-out').value;
+    if (!out) { $('code-msg').textContent = 'Minify the code first.'; return; }
+    navigator.clipboard.writeText(out).then(function () { $('code-msg').textContent = 'Copied to clipboard.'; });
+  });
+})();
+</script>
+</body>
+</html>

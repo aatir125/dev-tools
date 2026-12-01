@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID Generator — Free UUID v4 Generator Online</title>
+<meta name="description" content="Free UUID v4 generator. Generate 1, 10 or 100 secure random UUIDs with crypto.getRandomValues, copy them all, and choose hyphens or uppercase. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>UUID Generator</h1>
+  <p class="lead">Generate random UUID version 4 values — one, ten or a hundred at a time. They are made with <code>crypto.getRandomValues()</code>, the browser's secure random source, not <code>Math.random()</code>.</p>
+
+  <div class="card">
+    <label for="count">How many?</label>
+    <select id="count">
+      <option value="1">1 UUID</option>
+      <option value="10" selected>10 UUIDs</option>
+      <option value="100">100 UUIDs</option>
+    </select>
+    <div class="check-row">
+      <label class="check-row"><input type="checkbox" id="opt-hyphens" checked> With hyphens</label>
+      <label class="check-row"><input type="checkbox" id="opt-upper"> UPPERCASE</label>
+    </div>
+    <button id="btn-generate">Generate</button>
+    <div class="btn-row">
+      <button id="btn-copy" class="secondary">Copy all</button>
+      <button id="btn-download" class="secondary">Download .txt</button>
+    </div>
+    <p class="copy-msg" id="copy-msg"></p>
+    <label>Generated UUIDs</label>
+    <div class="uuid-list" id="list"><p class="hint">Click Generate to create UUIDs.</p></div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>A UUID v4 is a 128-bit random value written as 32 hexadecimal characters in five groups (<code>xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</code>). The <code>4</code> marks version 4 (random), and the first character of the fourth group is always <code>8</code>, <code>9</code>, <code>a</code> or <code>b</code>, which marks the standard variant. Because 128 bits of randomness is so large, two independently generated UUIDs are effectively never the same. The "without hyphens" option gives the same 32 characters with no dashes, which some databases and APIs prefer.</p>
+
+  <h2>Worked example</h2>
+  <p>Generate 1 UUID and you might get:</p>
+  <pre class="light">550e8400-e29b-41d4-a716-446655440000</pre>
+  <p>Read it as: 8 characters, dash, 4, dash, 4 starting with <code>4</code>, dash, 4 starting with <code>a</code>, dash, 12 characters. Turn off hyphens and it becomes <code>550e8400e29b41d4a716446655440000</code>; turn on uppercase and it becomes <code>550E8400-E29B-41D4-A716-446655440000</code>. All three forms identify the same value.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>What are UUIDs used for?</h3>
+  <p>Unique ids for database rows, API keys, file names, session tokens and test data — anywhere you need an id that will not collide with ids created elsewhere, without a central counter.</p>
+  <h3>Are these UUIDs really random?</h3>
+  <p>Yes. They use the browser's cryptographic random number generator (<code>crypto.getRandomValues</code>), which is suitable for ids and tokens. They are not sequential or predictable.</p>
+  <h3>What is the difference between UUID v1 and v4?</h3>
+  <p>Version 1 is based on the time and a machine address, so it can leak when and where it was made. Version 4 is purely random, which is why it is the usual choice for new projects.</p>
+  <h3>Can two UUIDs ever be the same?</h3>
+  <p>In theory yes, in practice no — there are about 5 × 10³⁶ possible v4 UUIDs, so generating a duplicate by chance is far less likely than being struck by lightning.</p>
+  <h3>Is anything sent to a server?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  var current = [];
+  function render() {
+    var list = $('list');
+    if (!current.length) { list.innerHTML = '<p class="hint">Click Generate to create UUIDs.</p>'; return; }
+    list.innerHTML = current.map(function (u) { return '<div>' + u + '</div>'; }).join('');
+  }
+  $('btn-generate').addEventListener('click', function () {
+    var n = parseInt($('count').value, 10);
+    var hyphens = $('opt-hyphens').checked;
+    var upper = $('opt-upper').checked;
+    current = [];
+    for (var i = 0; i < n; i++) current.push(T.formatUUID(T.generateUUIDv4(), { hyphens: hyphens, uppercase: upper }));
+    render();
+    $('copy-msg').textContent = n + ' UUID' + (n === 1 ? '' : 's') + ' generated.';
+  });
+  ['opt-hyphens', 'opt-upper'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      // Re-format the already generated UUIDs without regenerating them.
+      var hyphens = $('opt-hyphens').checked;
+      var upper = $('opt-upper').checked;
+      current = current.map(function (u) {
+        var plain = u.replace(/-/g, '').toLowerCase();
+        var withHyphens = plain.slice(0, 8) + '-' + plain.slice(8, 12) + '-' + plain.slice(12, 16) + '-' + plain.slice(16, 20) + '-' + plain.slice(20);
+        var out = hyphens ? withHyphens : plain;
+        return upper ? out.toUpperCase() : out;
+      });
+      render();
+    });
+  });
+  $('btn-copy').addEventListener('click', function () {
+    if (!current.length) { $('copy-msg').textContent = 'Generate UUIDs first.'; return; }
+    navigator.clipboard.writeText(current.join('\n')).then(function () { $('copy-msg').textContent = 'Copied ' + current.length + ' UUIDs.'; });
+  });
+  $('btn-download').addEventListener('click', function () {
+    if (!current.length) { $('copy-msg').textContent = 'Generate UUIDs first.'; return; }
+    var blob = new Blob([current.join('\n')], { type: 'text/plain' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'uuids.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $('btn-generate').click();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JWT Decoder — Decode Header &amp; Payload, Free Online Tool</title>
+<meta name="description" content="Free JWT decoder. Decode a JSON Web Token's header and payload, see expiry and issued-at as readable dates, and check whether it is expired. The signature is NOT verified. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>JWT Decoder</h1>
+  <p class="lead">Paste a JSON Web Token to see its header and payload as readable JSON, with expiry (<code>exp</code>) and issued-at (<code>iat</code>) shown as real dates.</p>
+  <div class="note"><strong>Important:</strong> this tool does NOT verify the signature. Decoding only shows what is inside the token — it proves nothing about whether the token is genuine. Never paste a real production token or secret here; use a test token instead.</div>
+
+  <div class="card">
+    <label for="input">JWT</label>
+    <textarea id="input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"></textarea>
+    <div class="btn-row">
+      <button id="btn-decode">Decode</button>
+      <button id="btn-example" class="secondary">Load example token</button>
+    </div>
+    <button id="btn-clear" class="secondary">Clear</button>
+    <div class="error" id="error"></div>
+    <div class="result" id="result">
+      <p id="expiry-line"></p>
+      <label>Header</label>
+      <pre id="header-out"></pre>
+      <label>Payload</label>
+      <pre id="payload-out"></pre>
+      <label>Signature (Base64URL, not verified)</label>
+      <pre id="sig-out" class="light"></pre>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>A JWT has three parts separated by dots: <code>header.payload.signature</code>. The header and payload are Base64URL-encoded JSON. This tool splits the token, decodes the first two parts, and pretty-prints them. It also reads the standard <code>iat</code> (issued at) and <code>exp</code> (expires at) claims, which are Unix timestamps in seconds, and converts them to readable dates. The signature is shown but never checked — verifying it requires the secret or public key, which you should never paste into a website.</p>
+
+  <h2>Worked example</h2>
+  <p>Click <strong>Load example token</strong> and then <strong>Decode</strong>. The header is:</p>
+  <pre>{
+  "alg": "HS256",
+  "typ": "JWT"
+}</pre>
+  <p>And the payload is:</p>
+  <pre>{
+  "sub": "1234567890",
+  "name": "John Doe",
+  "iat": 1516239022,
+  "exp": 1916239022
+}</pre>
+  <p>The tool reports the token was issued on 18 January 2018 and expires on 20 May 2030, so it is not expired. The <code>sub</code> claim is the subject (usually a user id) and <code>alg: HS256</code> says the signature uses HMAC-SHA256.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why does the tool say my token is invalid?</h3>
+  <p>A JWT must have exactly three dot-separated parts, and the first two must be valid Base64URL JSON. Copy the whole token — a missing character or an extra space breaks it. Tokens from an <code>Authorization: Bearer …</code> header need the word "Bearer" removed first.</p>
+  <h3>Is decoding a JWT the same as verifying it?</h3>
+  <p>No. Anyone can decode a JWT because the header and payload are only encoded, not encrypted. Verifying means checking the signature with the secret or public key, which proves the token was issued by someone who holds the key and was not tampered with.</p>
+  <h3>What do the common claims mean?</h3>
+  <p><code>sub</code> is the subject (usually the user id), <code>iss</code> is the issuer, <code>aud</code> is the audience, <code>iat</code> is when it was issued, <code>exp</code> is when it expires, and <code>nbf</code> is the earliest time it is valid.</p>
+  <h3>Is a JWT secret or safe to share?</h3>
+  <p>Treat a real token like a password: anyone holding it can act as that user until it expires. Never post a production token in a chat, a screenshot or a public tool.</p>
+  <h3>Is my token sent to a server?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  var EXAMPLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE5MTYyMzkwMjJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+  function fmtDate(d) { return d ? d.toLocaleString() : '—'; }
+  $('btn-decode').addEventListener('click', function () {
+    var r = T.decodeJWT($('input').value);
+    var err = $('error');
+    if (!r.ok) {
+      err.textContent = r.error;
+      err.classList.add('show');
+      $('result').classList.remove('show');
+      return;
+    }
+    err.classList.remove('show');
+    $('header-out').textContent = JSON.stringify(r.header, null, 2);
+    $('payload-out').textContent = JSON.stringify(r.payload, null, 2);
+    $('sig-out').textContent = r.signature || '(empty)';
+    var line = '';
+    if (r.issuedAt) line += 'Issued: ' + fmtDate(r.issuedAt) + '. ';
+    if (r.expiresAt) {
+      line += 'Expires: ' + fmtDate(r.expiresAt) + ' — ' + (r.isExpired ? 'EXPIRED.' : 'not expired yet.');
+    } else {
+      line += 'No expiry (exp) claim in this token.';
+    }
+    $('expiry-line').textContent = line;
+    $('result').classList.add('show');
+  });
+  $('btn-example').addEventListener('click', function () { $('input').value = EXAMPLE; });
+  $('btn-clear').addEventListener('click', function () {
+    $('input').value = ''; $('error').classList.remove('show'); $('result').classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron Expression Generator &amp; Explainer — Free Online Tool</title>
+<meta name="description" content="Free cron generator and explainer. Build a cron schedule from minute, hour, day, month and weekday fields, or paste any 5-field cron expression and read it in plain English. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Cron Expression Generator &amp; Explainer</h1>
+  <p class="lead">Build a cron schedule from plain fields, or paste a 5-field cron expression and read what it does in plain English. Cron runs jobs on a repeating schedule — backups, reports, clean-ups.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Build a schedule</h2>
+    <div class="field-row">
+      <div><label for="f-minute">Minute (0–59)</label><input type="text" id="f-minute" value="0"></div>
+      <div><label for="f-hour">Hour (0–23)</label><input type="text" id="f-hour" value="9"></div>
+      <div><label for="f-day">Day of month</label><input type="text" id="f-day" value="*"></div>
+      <div><label for="f-month">Month (1–12)</label><input type="text" id="f-month" value="*"></div>
+      <div><label for="f-weekday">Weekday (0–6)</label><input type="text" id="f-weekday" value="1-5"></div>
+    </div>
+    <p class="hint">Use * for "every", 1-5 for a range, 0,30 for a list, and */15 for "every 15". Weekdays: 0 = Sunday, 6 = Saturday (7 also means Sunday).</p>
+    <button id="btn-build">Build cron expression</button>
+    <p class="hint">Built expression:</p>
+    <pre class="light" id="built">0 9 * * 1-5</pre>
+    <button id="btn-copy-built" class="secondary">Copy expression</button>
+    <p class="copy-msg" id="copy-msg"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Explain an expression</h2>
+    <label for="expr">Cron expression (5 fields)</label>
+    <input type="text" id="expr" class="mono" value="0 9 * * 1-5">
+    <button id="btn-explain">Explain in plain English</button>
+    <div class="error" id="error"></div>
+    <div class="result" id="result"><strong>What it means</strong><p id="explain-out"></p></div>
+    <label>Common presets</label>
+    <div>
+      <button type="button" class="pill" data-cron="* * * * *">Every minute</button>
+      <button type="button" class="pill" data-cron="0 * * * *">Every hour</button>
+      <button type="button" class="pill" data-cron="0 0 * * *">Every day at midnight</button>
+      <button type="button" class="pill" data-cron="0 9 * * 1-5">Weekdays at 9:00 AM</button>
+      <button type="button" class="pill" data-cron="0 0 1 * *">1st of every month</button>
+      <button type="button" class="pill" data-cron="0 0 * * 0">Every Sunday at midnight</button>
+      <button type="button" class="pill" data-cron="*/15 * * * *">Every 15 minutes</button>
+      <button type="button" class="pill" data-cron="30 2 * * *">Daily at 2:30 AM</button>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>A cron expression has five fields, in this order: <strong>minute hour day-of-month month day-of-week</strong>. Each field can be <code>*</code> (every value), a single number, a list like <code>1,15</code>, a range like <code>1-5</code>, or a step like <code>*/15</code> (every 15). The explainer reads each field and turns it into a sentence: <code>0 9 * * 1-5</code> means minute 0, hour 9, any day, any month, weekdays Monday to Friday. Note the hours use a 24-hour clock: 0 is midnight, 12 is noon, 23 is 11 PM.</p>
+
+  <h2>Worked example</h2>
+  <p>Set minute <code>30</code>, hour <code>2</code> and leave the rest as <code>*</code>. The built expression is <code>30 2 * * *</code>, which the explainer reads as "Runs at 2:30 AM" every day — a classic time for a nightly backup, when few people are using the system. Change the weekday to <code>0</code> and it becomes <code>30 2 * * 0</code>: "Runs at 2:30 AM, on Sunday" — a weekly job instead of a daily one.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>What does * mean in cron?</h3>
+  <p>"Every". <code>*</code> in the minute field means every minute; <code>*</code> in the month field means every month. <code>* * * * *</code> runs every minute of every day.</p>
+  <h3>What is the difference between */15 and 0,15,30,45?</h3>
+  <p>Nothing in effect — both run at minutes 0, 15, 30 and 45. <code>*/15</code> is just shorter. <code>5/15</code> would run at 5, 20, 35 and 50 instead.</p>
+  <h3>Why did my job run more often than expected?</h3>
+  <p>The usual cause is setting both day-of-month and day-of-week: in standard cron, when both are restricted the job runs when <em>either</em> matches, not both. Keep one of them as <code>*</code> unless you mean "either".</p>
+  <h3>Do cron times use my timezone?</h3>
+  <p>They use the timezone of the server or service running the job, which may not be your timezone. Always check where the job runs — a 9 AM job on a UTC server is 5 AM in New York.</p>
+  <h3>Is my expression sent to a server?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  function fields() {
+    return {
+      minute: $('f-minute').value, hour: $('f-hour').value, day: $('f-day').value,
+      month: $('f-month').value, weekday: $('f-weekday').value
+    };
+  }
+  function explain(expr) {
+    var r = T.explainCron(expr);
+    var err = $('error');
+    if (!r.ok) {
+      err.textContent = r.error;
+      err.classList.add('show');
+      $('result').classList.remove('show');
+      return;
+    }
+    err.classList.remove('show');
+    $('explain-out').textContent = r.text;
+    $('result').classList.add('show');
+  }
+  $('btn-build').addEventListener('click', function () {
+    var expr = T.buildCron(fields());
+    $('built').textContent = expr;
+    $('expr').value = expr;
+    explain(expr);
+  });
+  $('btn-copy-built').addEventListener('click', function () {
+    navigator.clipboard.writeText($('built').textContent).then(function () { $('copy-msg').textContent = 'Copied to clipboard.'; });
+  });
+  $('btn-explain').addEventListener('click', function () { explain($('expr').value); });
+  document.querySelectorAll('.pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $('expr').value = btn.getAttribute('data-cron');
+      explain($('expr').value);
+    });
+  });
+  explain($('expr').value);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aatir125.github.io/dev-tools/</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/index.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/json-formatter.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/base64.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/regex-tester.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/jwt-decoder.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/uuid-generator.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/cron-generator.html</loc></url>
+  <url><loc>https://aatir125.github.io/dev-tools/sql-formatter.html</loc></url>
+</urlset>

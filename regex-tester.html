@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex Tester — Live Matches, Groups &amp; Replace, Free Online Tool</title>
+<meta name="description" content="Free regex tester with live highlighting, capture groups, replace with $1-style backreferences, flags g/i/m/s/u and common pattern presets. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Regex Tester</h1>
+  <p class="lead">Test a regular expression against your text as you type. Matches are highlighted, capture groups are listed, and you can replace using <code>$1</code>-style backreferences.</p>
+
+  <div class="card">
+    <label for="pattern">Regular expression</label>
+    <input type="text" id="pattern" class="mono" placeholder="e.g. (\w+)@(\w+)" value="(\w+)@(\w+)\.com">
+    <div class="check-row" style="flex-wrap:wrap">
+      <label class="check-row"><input type="checkbox" id="flag-g" checked> g — global</label>
+      <label class="check-row"><input type="checkbox" id="flag-i"> i — ignore case</label>
+      <label class="check-row"><input type="checkbox" id="flag-m"> m — multiline</label>
+      <label class="check-row"><input type="checkbox" id="flag-s"> s — dot matches newline</label>
+      <label class="check-row"><input type="checkbox" id="flag-u"> u — Unicode</label>
+    </div>
+    <label>Common patterns</label>
+    <div>
+      <button type="button" class="pill" data-pattern="\b[\w.+-]+@[\w-]+\.[\w.]+\b">Email</button>
+      <button type="button" class="pill" data-pattern="https?://[^\s]+">URL</button>
+      <button type="button" class="pill" data-pattern="\b\d{3}[-. ]\d{3}[-. ]\d{4}\b">US phone</button>
+      <button type="button" class="pill" data-pattern="\b\d{4}-\d{2}-\d{2}\b">Date YYYY-MM-DD</button>
+      <button type="button" class="pill" data-pattern="\b\d+\b">Numbers</button>
+      <button type="button" class="pill" data-pattern="(\w+)@(\w+)\.com">Email with groups</button>
+    </div>
+    <label for="text">Test text</label>
+    <textarea id="text">Contact ada@example.com or grace@example.com for help.</textarea>
+    <label>Highlighted matches</label>
+    <pre class="light" id="highlight" style="min-height:60px"></pre>
+    <p class="hint" id="match-count"></p>
+    <div class="error" id="error"></div>
+    <div id="groups"></div>
+    <label for="replacement">Replace with (use $1, $2 for groups)</label>
+    <input type="text" id="replacement" class="mono" placeholder="e.g. $1 at $2 dot com" value="$1 at $2 dot com">
+    <button id="btn-replace">Replace</button>
+    <label for="replace-out">Replacement result</label>
+    <textarea id="replace-out" class="output" readonly placeholder="Replaced text appears here."></textarea>
+    <div class="btn-row">
+      <button id="btn-example" class="secondary">Load example</button>
+      <button id="btn-clear" class="secondary">Clear</button>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Your pattern is compiled as a JavaScript regular expression and run against the test text on every keystroke. The <strong>g</strong> flag finds all matches instead of just the first; <strong>i</strong> ignores case; <strong>m</strong> makes <code>^</code> and <code>$</code> match at line starts and ends; <strong>s</strong> lets <code>.</code> match newlines; <strong>u</strong> turns on full Unicode mode. Parentheses create capture groups — group 1 is the first pair of parentheses, and in the replacement box <code>$1</code> inserts whatever that group matched. Matches are highlighted in the preview, and each match's groups are listed in a table below it.</p>
+
+  <h2>Worked example</h2>
+  <p>With the default pattern <code>(\w+)@(\w+)\.com</code> and the default text, you get 2 matches: <code>ada@example.com</code> and <code>grace@example.com</code>. Each has group 1 = the name (<code>ada</code>, <code>grace</code>) and group 2 = the domain part (<code>example</code>). Click <strong>Replace</strong> with <code>$1 at $2 dot com</code> and the text becomes <code>Contact ada at example dot com or grace at example dot com for help.</code></p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Why is my pattern not matching?</h3>
+  <p>Check for an unclosed parenthesis or bracket — the error box will say so. Also check the flags: without <strong>i</strong>, <code>hello</code> will not match <code>HELLO</code>, and without <strong>m</strong>, <code>^</code> only matches the very start of the text.</p>
+  <h3>What is the difference between * and +?</h3>
+  <p><code>*</code> means "zero or more" of the previous item, so it can match nothing at all. <code>+</code> means "one or more", so at least one is required. <code>\d*</code> matches an empty string; <code>\d+</code> needs at least one digit.</p>
+  <h3>How do I match a literal dot or parenthesis?</h3>
+  <p>Escape it with a backslash: <code>\.</code> matches a real dot, <code>\(</code> matches a real parenthesis. An unescaped dot matches any character.</p>
+  <h3>Does this use JavaScript regex syntax?</h3>
+  <p>Yes. The syntax is JavaScript's, which is close to Python, Perl and most other languages, but lookbehinds and some advanced features differ between languages — always test in your target language before shipping.</p>
+  <h3>Is my pattern or text uploaded?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  function flags() {
+    var f = '';
+    if ($('flag-g').checked) f += 'g';
+    if ($('flag-i').checked) f += 'i';
+    if ($('flag-m').checked) f += 'm';
+    if ($('flag-s').checked) f += 's';
+    if ($('flag-u').checked) f += 'u';
+    return f;
+  }
+  function test() {
+    var pattern = $('pattern').value;
+    var text = $('text').value;
+    var f = flags();
+    var err = $('error');
+    if (!pattern) {
+      $('highlight').textContent = text;
+      $('match-count').textContent = '';
+      $('groups').innerHTML = '';
+      err.classList.remove('show');
+      return;
+    }
+    var h = T.highlightMatches(pattern, f, text);
+    if (!h.ok) {
+      err.textContent = 'Invalid regex: ' + h.error;
+      err.classList.add('show');
+      $('highlight').textContent = text;
+      $('match-count').textContent = '';
+      $('groups').innerHTML = '';
+      return;
+    }
+    err.classList.remove('show');
+    $('highlight').innerHTML = h.html;
+    $('match-count').textContent = h.count + (h.count === 1 ? ' match' : ' matches') + ' found.';
+    var r = T.regexTest(pattern, f, text);
+    if (r.ok && r.matches.length) {
+      var html = '<table><tr><th>#</th><th>Match</th><th>Position</th><th>Groups</th></tr>';
+      r.matches.forEach(function (m, i) {
+        html += '<tr><td>' + (i + 1) + '</td><td class="mono">' + m.match.replace(/</g, '&lt;') + '</td><td>' + m.index + '</td><td class="mono">' +
+          (m.groups.length ? m.groups.map(function (g, j) { return '$' + (j + 1) + ' = ' + (g === undefined ? '(empty)' : g); }).join(', ') : '—') + '</td></tr>';
+      });
+      $('groups').innerHTML = html + '</table>';
+    } else {
+      $('groups').innerHTML = '<p class="hint">No matches.</p>';
+    }
+  }
+  ['pattern', 'text', 'flag-g', 'flag-i', 'flag-m', 'flag-s', 'flag-u'].forEach(function (id) {
+    $(id).addEventListener('input', test);
+    $(id).addEventListener('change', test);
+  });
+  document.querySelectorAll('.pill').forEach(function (btn) {
+    btn.addEventListener('click', function () { $('pattern').value = btn.getAttribute('data-pattern'); test(); });
+  });
+  $('btn-replace').addEventListener('click', function () {
+    var r = T.regexReplace($('pattern').value, flags(), $('text').value, $('replacement').value);
+    if (!r.ok) { var e = $('error'); e.textContent = 'Invalid regex: ' + r.error; e.classList.add('show'); return; }
+    $('replace-out').value = r.output;
+  });
+  $('btn-example').addEventListener('click', function () {
+    $('pattern').value = '(\\w+)@(\\w+)\\.com';
+    $('text').value = 'Contact ada@example.com or grace@example.com for help.';
+    $('replacement').value = '$1 at $2 dot com';
+    test();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    $('pattern').value = ''; $('text').value = ''; $('replace-out').value = ''; test();
+  });
+  test();
+})();
+</script>
+</body>
+</html>

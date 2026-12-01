@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Formatter &amp; Validator — Free Online Tool</title>
+<meta name="description" content="Free JSON formatter, validator and minifier. Pretty-print JSON with 2 or 4 space indent, get clear error messages with line and position, and minify in one click. Runs entirely in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Dev Tools</a>
+  <span>Free tools for developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>JSON Formatter &amp; Validator</h1>
+  <p class="lead">Paste JSON to pretty-print it, check it is valid, or minify it. Errors tell you the exact line and column where the problem is.</p>
+
+  <div class="card">
+    <label for="input">Your JSON</label>
+    <textarea id="input" placeholder='{"name": "Ada", "age": 36, "skills": ["go", "rust"]}'></textarea>
+    <label for="indent">Indent</label>
+    <select id="indent">
+      <option value="2">2 spaces</option>
+      <option value="4">4 spaces</option>
+      <option value="tab">Tab</option>
+    </select>
+    <div class="btn-row three">
+      <button id="btn-format">Format</button>
+      <button id="btn-validate">Validate</button>
+      <button id="btn-minify">Minify</button>
+    </div>
+    <div class="btn-row">
+      <button id="btn-copy" class="secondary">Copy output</button>
+      <button id="btn-download" class="secondary">Download .json</button>
+    </div>
+    <div class="btn-row">
+      <button id="btn-example" class="secondary">Load example</button>
+      <button id="btn-clear" class="secondary">Clear</button>
+    </div>
+    <div class="error" id="error"></div>
+    <div class="result" id="result"><strong id="result-title"></strong><p id="result-text"></p></div>
+    <label for="output">Output</label>
+    <textarea id="output" class="output" readonly placeholder="Formatted or minified JSON appears here."></textarea>
+    <p class="copy-msg" id="copy-msg"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p><strong>Format</strong> parses your JSON and reprints it with your chosen indent, so nested objects and arrays are easy to read. <strong>Validate</strong> only checks it and reports the first error with its line and column — for example, a missing comma or an unquoted key. <strong>Minify</strong> removes all unnecessary whitespace, which is what you want when pasting JSON into a URL, a config field, or a compact log line. Nothing is uploaded: parsing happens in your browser with the built-in JSON parser.</p>
+
+  <h2>Worked example</h2>
+  <p>Paste this one-line JSON and click <strong>Format</strong> with 2-space indent:</p>
+  <pre class="light">{"name":"Ada","age":36,"skills":["go","rust"],"active":true}</pre>
+  <p>You get:</p>
+  <pre>{
+  "name": "Ada",
+  "age": 36,
+  "skills": [
+    "go",
+    "rust"
+  ],
+  "active": true
+}</pre>
+  <p>Click <strong>Minify</strong> and it goes back to a single line. Try deleting a comma after <code>"Ada"</code> and clicking <strong>Validate</strong> — you will see an error like <em>Expected ',' or '}' after property value, at line 1, column 14</em>.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>What does "Unexpected token" mean?</h3>
+  <p>It means the parser found a character where it did not expect one — usually a missing comma, an extra comma after the last item, or a missing closing brace or bracket. The line and column in the error point at the spot.</p>
+  <h3>Why are my keys in double quotes required?</h3>
+  <p>JSON is stricter than JavaScript: every key must be a double-quoted string, and strings cannot use single quotes. <code>{name: "Ada"}</code> is valid JavaScript but not valid JSON.</p>
+  <h3>Does formatting change my data?</h3>
+  <p>No. Formatting only changes whitespace. The values, keys and order stay exactly the same. Minifying does the same in reverse.</p>
+  <h3>Is there a size limit?</h3>
+  <p>No fixed limit — the tool handles the large API responses developers usually paste. Very large files (tens of megabytes) may be slow in the browser, so split them if formatting takes more than a few seconds.</p>
+  <h3>Is my JSON sent to a server?</h3>
+  <p>No. Your data never leaves your browser — everything runs client-side.</p>
+
+  <div class="privacy">Your data never leaves your browser — everything runs client-side.</div>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all Dev Tools</a></p>
+  <p>Dev Tools — free tools for developers. Everything runs in your browser; nothing you type leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var T = window.DevTools;
+  function indentValue() {
+    var v = $('indent').value;
+    return v === 'tab' ? '\t' : parseInt(v, 10);
+  }
+  function showError(msg) {
+    var e = $('error');
+    e.textContent = msg;
+    e.classList.add('show');
+    $('result').classList.remove('show');
+  }
+  function hideError() { $('error').classList.remove('show'); }
+  function showResult(title, text) {
+    $('result-title').textContent = title;
+    $('result-text').textContent = text;
+    $('result').classList.add('show');
+  }
+  function run(mode) {
+    hideError();
+    var input = $('input').value;
+    var r = mode === 'minify' ? T.minifyJSON(input) : T.formatJSON(input, indentValue());
+    if (!r.ok) {
+      $('output').value = '';
+      var err = r.error;
+      var where = err.line ? ' (line ' + err.line + ', column ' + err.column + ')' : '';
+      showError('Invalid JSON: ' + err.message + where);
+      return;
+    }
+    $('output').value = r.output;
+    if (mode === 'validate') showResult('Valid JSON', 'Your JSON parsed successfully. It has ' + r.output.length + ' characters when formatted.');
+    else if (mode === 'minify') showResult('Minified', 'Reduced to ' + r.output.length + ' characters.');
+    else showResult('Formatted', 'Formatted with ' + ($('indent').value === 'tab' ? 'tab' : $('indent').value + '-space') + ' indent.');
+  }
+  $('btn-format').addEventListener('click', function () { run('format'); });
+  $('btn-minify').addEventListener('click', function () { run('minify'); });
+  $('btn-validate').addEventListener('click', function () { run('validate'); });
+  $('btn-example').addEventListener('click', function () {
+    $('input').value = '{"name":"Ada","age":36,"skills":["go","rust"],"active":true}';
+    hideError();
+  });
+  $('btn-clear').addEventListener('click', function () {
+    $('input').value = ''; $('output').value = ''; hideError(); $('result').classList.remove('show');
+  });
+  $('btn-copy').addEventListener('click', function () {
+    var out = $('output').value;
+    if (!out) { $('copy-msg').textContent = 'Nothing to copy yet — format or minify first.'; return; }
+    navigator.clipboard.writeText(out).then(function () { $('copy-msg').textContent = 'Copied to clipboard.'; });
+  });
+  $('btn-download').addEventListener('click', function () {
+    var out = $('output').value;
+    if (!out) { $('copy-msg').textContent = 'Nothing to download yet — format or minify first.'; return; }
+    var blob = new Blob([out], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'formatted.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>
